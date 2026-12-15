@@ -52,6 +52,11 @@ spring:
 # cmd.topic. Apagada por defecto: sin RabbitMQ (desarrollo local) el servicio funciona igual.
 # RABBITMQ_ADDRESSES admite varios nodos separados por coma (host1:5672,host2:5673).
 app:
+  # Stock del catálogo (Spec 048): aceptar una orden descuenta un cupo y cancelarla lo devuelve. En AWS el catálogo está en la red de
+  # Docker de orders (CATALOG_SERVICE_URL=http://catalog:8082). CATALOG_STOCK_ENABLED=false apaga el control (desarrollo sin catálogo).
+  catalog:
+    base-url: ${CATALOG_SERVICE_URL:http://localhost:8082}
+    stock-enabled: ${CATALOG_STOCK_ENABLED:true}
   rabbit:
     enabled: ${RABBIT_ENABLED:false}
   # Eventos de negocio y auditoría con Kafka (Spec 044): orders publica cada creación o cambio de estado en orders.events y su
