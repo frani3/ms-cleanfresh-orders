@@ -1,8 +1,5 @@
 server:
   port: 8081
-  error:
-    # Los mensajes de error son propios ("Sin cupos de...", "No se puede pasar la orden..."): el BFF los reenvía al frontend (Specs 048 y 050).
-    include-message: always
 spring:
   rabbitmq:
     addresses: ${RABBITMQ_ADDRESSES:localhost:5672}

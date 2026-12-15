@@ -60,7 +60,8 @@ class OrderControllerTests {
         mockMvc.perform(put("/api/orders/{n}/estado", orden.numeroOrden())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"estado\":\"DESPACHADO\"}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("No se puede pasar la orden " + orden.numeroOrden() + " de CREADO a DESPACHADO"));
     }
 
     @Test
@@ -72,7 +73,8 @@ class OrderControllerTests {
         mockMvc.perform(put("/api/orders/{n}/estado", orden.numeroOrden())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"estado\":\"ACEPTADO\"}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Sin cupos de Planchado en Providencia"));
     }
 
     @Test
@@ -84,7 +86,8 @@ class OrderControllerTests {
         mockMvc.perform(put("/api/orders/{n}/estado", orden.numeroOrden())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"estado\":\"ACEPTADO\"}"))
-                .andExpect(status().isServiceUnavailable());
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.message").value("caído"));
     }
 
     @Test
