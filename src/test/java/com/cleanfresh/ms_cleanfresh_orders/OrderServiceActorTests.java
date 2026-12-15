@@ -52,10 +52,11 @@ class OrderServiceActorTests {
         OrderResponse creada = orderService.create(new OrderRequest("cliente-uuid-3", "Planchado", 9500.0, "Providencia"));
 
         orderService.cambiarEstado(creada.numeroOrden(), "ACEPTADO", OPERADOR);
+        orderService.cambiarEstado(creada.numeroOrden(), "EN_PREPARACION", OPERADOR);
         orderService.cambiarEstado(creada.numeroOrden(), "DESPACHADO", OPERADOR);
 
         ArgumentCaptor<OrdenEstadoEvent> estado = ArgumentCaptor.forClass(OrdenEstadoEvent.class);
-        verify(publisher).publishEstado(estado.capture());
+        verify(publisher, org.mockito.Mockito.times(2)).publishEstado(estado.capture());
         assertEquals(OPERADOR, estado.getValue().actor());
         ArgumentCaptor<OrdenListaEvent> lista = ArgumentCaptor.forClass(OrdenListaEvent.class);
         verify(publisher).publishLista(lista.capture());

@@ -57,6 +57,8 @@ class OrderEventTests {
         OrderResponse creada = orderService.create(
                 new OrderRequest("Cliente Listo", "Planchado", 9500.0, "Providencia"));
 
+        orderService.cambiarEstado(creada.numeroOrden(), "ACEPTADO");
+        orderService.cambiarEstado(creada.numeroOrden(), "EN_PREPARACION");
         orderService.cambiarEstado(creada.numeroOrden(), "DESPACHADO");
         orderService.cambiarEstado(creada.numeroOrden(), "DESPACHADO");
 
@@ -105,15 +107,18 @@ class OrderEventTests {
     }
 
     @Test
-    void saltarEstadosNoSeImpideYElClienteSeEnteraDelEstadoAlQueLlego() {
+    void saltarEstadosSeRechazaYNoAvisaNada() {
         OrderResponse creada = orderService.create(
                 new OrderRequest("Cliente Salto", "Planchado", 9500.0, "Providencia"));
 
-        // de CREADO directo a ENTREGADO, sin pasar por DESPACHADO
-        orderService.cambiarEstado(creada.numeroOrden(), "ENTREGADO");
+        // Spec 048: de CREADO directo a ENTREGADO o a DESPACHADO (sin aceptar) no se puede
+        org.junit.jupiter.api.Assertions.assertThrows(com.cleanfresh.ms_cleanfresh_orders.catalog.TransicionInvalidaException.class,
+                () -> orderService.cambiarEstado(creada.numeroOrden(), "ENTREGADO"));
+        org.junit.jupiter.api.Assertions.assertThrows(com.cleanfresh.ms_cleanfresh_orders.catalog.TransicionInvalidaException.class,
+                () -> orderService.cambiarEstado(creada.numeroOrden(), "DESPACHADO"));
 
-        assertEquals("ENTREGADO", orderService.findById(creada.id()).orElseThrow().estado());
-        assertEquals(java.util.List.of("ENTREGADO"), estadosAvisados());
+        assertEquals("CREADO", orderService.findById(creada.id()).orElseThrow().estado());
+        verify(publisher, never()).publishEstado(any());
         verify(publisher, never()).publishLista(any());
     }
 
@@ -130,13 +135,15 @@ class OrderEventTests {
     }
 
     @Test
-    void volverACreadoNoGeneraAviso() {
+    void volverACreadoSeRechazaYNoGeneraAviso() {
         OrderResponse creada = orderService.create(
                 new OrderRequest("Cliente Vuelve", "Planchado", 9500.0, "Providencia"));
         orderService.cambiarEstado(creada.numeroOrden(), "ACEPTADO");
 
-        orderService.cambiarEstado(creada.numeroOrden(), "CREADO");
+        org.junit.jupiter.api.Assertions.assertThrows(com.cleanfresh.ms_cleanfresh_orders.catalog.TransicionInvalidaException.class,
+                () -> orderService.cambiarEstado(creada.numeroOrden(), "CREADO"));
 
+        assertEquals("ACEPTADO", orderService.findById(creada.id()).orElseThrow().estado());
         assertEquals(java.util.List.of("ACEPTADO"), estadosAvisados());
     }
 
@@ -159,9 +166,9 @@ class OrderEventTests {
         OrderResponse creada = orderService.create(
                 new OrderRequest("Cliente Estado Sin Cola", "Planchado", 9500.0, "Providencia"));
 
-        orderService.cambiarEstado(creada.numeroOrden(), "EN_PREPARACION");
+        orderService.cambiarEstado(creada.numeroOrden(), "ACEPTADO");
 
-        assertEquals("EN_PREPARACION", orderService.findById(creada.id()).orElseThrow().estado());
+        assertEquals("ACEPTADO", orderService.findById(creada.id()).orElseThrow().estado());
     }
 
     @Test
@@ -170,6 +177,8 @@ class OrderEventTests {
         OrderResponse creada = orderService.create(
                 new OrderRequest("Cliente Lista Sin Cola", "Planchado", 9500.0, "Providencia"));
 
+        orderService.cambiarEstado(creada.numeroOrden(), "ACEPTADO");
+        orderService.cambiarEstado(creada.numeroOrden(), "EN_PREPARACION");
         orderService.cambiarEstado(creada.numeroOrden(), "DESPACHADO");
 
         assertEquals("DESPACHADO", orderService.findById(creada.id()).orElseThrow().estado());

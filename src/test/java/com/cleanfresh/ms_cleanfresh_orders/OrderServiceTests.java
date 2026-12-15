@@ -54,10 +54,10 @@ class OrderServiceTests {
         OrderResponse creada = orderService.create(
                 new OrderRequest("Cliente Estado", "Planchado", 9500.0, "Providencia"));
 
-        OrderResponse cambiada = orderService.cambiarEstado(creada.numeroOrden(), " en_preparacion ").orElseThrow();
+        OrderResponse cambiada = orderService.cambiarEstado(creada.numeroOrden(), " aceptado ").orElseThrow();
 
-        assertEquals("EN_PREPARACION", cambiada.estado());
-        assertEquals("EN_PREPARACION", orderService.findById(creada.id()).orElseThrow().estado());
+        assertEquals("ACEPTADO", cambiada.estado());
+        assertEquals("ACEPTADO", orderService.findById(creada.id()).orElseThrow().estado());
     }
 
     @Test

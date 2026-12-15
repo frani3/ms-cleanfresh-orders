@@ -36,6 +36,10 @@ public class OrderEntity {
     @Column(name = "cliente_nombre")
     private String clienteNombre;
 
+    // Si esta orden ya descontó un cupo del catálogo (Spec 048); null en las órdenes anteriores, que nunca lo descontaron.
+    @Column(name = "stock_reservado")
+    private Boolean stockReservado;
+
     protected OrderEntity() {
     }
 
@@ -104,5 +108,13 @@ public class OrderEntity {
 
     public void setClienteNombre(String clienteNombre) {
         this.clienteNombre = clienteNombre;
+    }
+
+    public boolean isStockReservado() {
+        return Boolean.TRUE.equals(stockReservado);
+    }
+
+    public void setStockReservado(boolean stockReservado) {
+        this.stockReservado = stockReservado;
     }
 }

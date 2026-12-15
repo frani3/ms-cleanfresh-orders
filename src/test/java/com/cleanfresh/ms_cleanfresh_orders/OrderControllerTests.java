@@ -24,6 +24,9 @@ class OrderControllerTests {
     @Autowired
     private OrderService orderService;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.cleanfresh.ms_cleanfresh_orders.catalog.CupoCatalogo cupos;
+
     private OrderResponse nuevaOrden() {
         return orderService.create(new OrderRequest("Cliente Http", "Planchado", 9500.0, "Providencia"));
     }
@@ -48,6 +51,40 @@ class OrderControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"estado\":\"VOLANDO\"}"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void despacharUnaOrdenQueNoSeAceptoDevuelve409() throws Exception {
+        OrderResponse orden = nuevaOrden();
+
+        mockMvc.perform(put("/api/orders/{n}/estado", orden.numeroOrden())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estado\":\"DESPACHADO\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void sinCuposAceptarDevuelve409() throws Exception {
+        org.mockito.Mockito.doThrow(new com.cleanfresh.ms_cleanfresh_orders.catalog.SinCuposException("Sin cupos de Planchado en Providencia"))
+                .when(cupos).reservar(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+        OrderResponse orden = nuevaOrden();
+
+        mockMvc.perform(put("/api/orders/{n}/estado", orden.numeroOrden())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estado\":\"ACEPTADO\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void conElCatalogoCaidoAceptarDevuelve503() throws Exception {
+        org.mockito.Mockito.doThrow(new com.cleanfresh.ms_cleanfresh_orders.catalog.CatalogoNoDisponibleException("caído", new RuntimeException()))
+                .when(cupos).reservar(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+        OrderResponse orden = nuevaOrden();
+
+        mockMvc.perform(put("/api/orders/{n}/estado", orden.numeroOrden())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estado\":\"ACEPTADO\"}"))
+                .andExpect(status().isServiceUnavailable());
     }
 
     @Test

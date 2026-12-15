@@ -6,3 +6,8 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+
+# Las pruebas no llaman a un catálogo real: el stock (Spec 048) se prueba con un CupoCatalogo simulado.
+app:
+  catalog:
+    stock-enabled: false
